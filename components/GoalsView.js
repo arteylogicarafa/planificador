@@ -37,7 +37,7 @@ function Grafica({ S, k }) {
   );
 }
 
-export default function GoalsView({ S, cambiar }) {
+export default function GoalsView({ S, cambiar, editarMetas }) {
   const [k, setK] = useState('money');
   const [date, setDate] = useState(hoy());
   const [valor, setValor] = useState('');
@@ -62,14 +62,14 @@ export default function GoalsView({ S, cambiar }) {
 
   return (
     <>
-      <Hero S={S} />
+      <Hero S={S} editarMetas={editarMetas} />
       <div className="segmento pestañas">
         {CLAVES.map((c) => <button key={c} className={c === k ? 'on' : ''} onClick={() => { setK(c); setValor(''); setNota(''); }}><Icon n={c} /> {METAS[c].nombre}</button>)}
       </div>
       <div className="mes-cuerpo">
         <section className="card">
           <p className="sobre"><span className="punto">▲</span> El propósito</p>
-          <h2>{g.title}</h2>
+          <div className="cabecera"><h2>{g.title}</h2><button className="chip" onClick={editarMetas}>Editar esta meta</button></div>
           <dl className="cifras">
             <div><dt>Inicio</dt><dd>{inicio}</dd></div>
             <div><dt>Meta a 31 dic</dt><dd>{meta}</dd></div>

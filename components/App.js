@@ -10,8 +10,9 @@ import MonthView from './MonthView';
 import DayView from './DayView';
 import BoardView from './BoardView';
 import GoalsView from './GoalsView';
+import WeekView from './WeekView';
 
-const VISTAS = [['year', 'Año'], ['month', 'Mes'], ['day', 'Día'], ['board', 'Tablero'], ['goals', 'Objetivos']];
+const VISTAS = [['year', 'Año'], ['month', 'Mes'], ['day', 'Día'], ['week', 'Horario'], ['board', 'Tablero'], ['goals', 'Objetivos']];
 
 function Carga() {
   return (
@@ -189,7 +190,7 @@ export default function App() {
 
   const abrirDia = (d) => { setDia(d); setMes(Number(d.slice(5, 7)) - 1); setVista('day'); };
   const abrirMes = (m) => { setMes(m); setVista('month'); };
-  const props = { S, cambiar, abrirDia, abrirMes, abrirPlan: setModal, setVista };
+  const props = { S, cambiar, abrirDia, abrirMes, abrirPlan: setModal, setVista, editarMetas: () => setEditarMetas(true) };
 
   return (
     <div className="app">
@@ -221,6 +222,7 @@ export default function App() {
         {vista === 'year' && <YearView {...props} />}
         {vista === 'month' && <MonthView {...props} mes={mes} setMes={setMes} />}
         {vista === 'day' && <DayView {...props} dia={dia} setDia={(d) => { setDia(d); setMes(Number(d.slice(5, 7)) - 1); }} />}
+        {vista === 'week' && <WeekView {...props} dia={dia} setDia={(d) => { setDia(d); setMes(Number(d.slice(5, 7)) - 1); }} />}
         {vista === 'board' && <BoardView {...props} />}
         {vista === 'goals' && <GoalsView {...props} />}
       </main>

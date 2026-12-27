@@ -1,6 +1,6 @@
 'use client';
 import Icon from './Icon';
-import { CLAVES, ETAPAS, MESES, METAS, SEMANA, TIPOS, avance, corta, diaSemana, diasDelMes, hecho, hoy, metaMes, num, planesDel } from '../lib/model';
+import { CLAVES, ETAPAS, MESES, METAS, SEMANA, TIPOS, avance, corta, diaSemana, diasDelMes, hecho, hoy, metaMes, neon, num, planesDel } from '../lib/model';
 import { Etapa } from './Rocket';
 
 export default function MonthView({ S, cambiar, mes, setMes, abrirDia, abrirPlan }) {
@@ -41,7 +41,7 @@ export default function MonthView({ S, cambiar, mes, setMes, abrirDia, abrirPlan
               <div key={d} className={`casilla ${diaSemana(d) > 4 ? 'finde' : ''} ${d === h ? 'hoy' : ''}`} onClick={() => abrirDia(d)}>
                 <button className="numero" aria-label={`Abrir el día ${corta(d)}`}>{Number(d.slice(8))}</button>
                 {ps.slice(0, 4).map((p) => (
-                  <button key={p.id} className={`evento ${p.goal ? 'meta' : ''} ${hecho(p, d) ? 'hecha' : ''}`}
+                  <button key={p.id} className={`evento vivo ${neon(p)} ${hecho(p, d) ? 'hecha' : ''}`}
                     onClick={(e) => { e.stopPropagation(); abrirPlan({ ...p, dia: d }); }}>
                     <Icon n={p.type} /> <span>{p.from && `${p.from} `}{p.title}</span>
                   </button>

@@ -1,16 +1,16 @@
 'use client';
 import Icon from './Icon';
 import { useState } from 'react';
-import { CLAVES, MESES, METAS, SEMANA, TIPOS, dias, diaSemana, diasDelMes, hecho, hoy, metaMes, num, planesDel, sumar } from '../lib/model';
+import { CLAVES, MESES, METAS, SEMANA, TIPOS, dias, diaSemana, diasDelMes, hecho, hoy, metaMes, neon, num, planesDel, sumar } from '../lib/model';
 import Hero from './Hero';
 
-export default function YearView({ S, cambiar, abrirDia, abrirMes, abrirPlan, setVista }) {
+export default function YearView({ S, cambiar, abrirDia, abrirMes, abrirPlan, setVista, editarMetas }) {
   const [modo, setModo] = useState('grid');
   const [filtro, setFiltro] = useState('todo');
   const [arrastre, setArrastre] = useState(null);
   const h = hoy();
   const pasa = (p) => filtro === 'todo' || (filtro === 'meta' ? p.goal : p.type === filtro);
-  const tono = (ps) => (ps.some((p) => p.goal) ? 'meta' : '');
+  const tono = (ps) => (ps.length ? neon(ps.find((p) => p.goal) || ps[0]) : '');
   const resumen = (m) => CLAVES.map((k) => `${METAS[k].nombre}: ${num(metaMes(S, k, m))} ${S.goals[k].unit}`).join('\n');
   const meses = MESES.map((n, m) => ({ n, m, dd: diasDelMes(S.year, m).map((d) => ({ d, ps: planesDel(S, d).filter(pasa) })) }));
   const reservados = meses.flatMap((x) => x.dd).filter((x) => x.ps.some((p) => p.goal)).length;
@@ -32,7 +32,7 @@ export default function YearView({ S, cambiar, abrirDia, abrirMes, abrirPlan, se
 
   return (
     <>
-      <Hero S={S} setVista={setVista} />
+      <Hero S={S} setVista={setVista} editarMetas={editarMetas} />
       <section className="card">
         <div className="cabecera">
           <div>
@@ -46,7 +46,7 @@ export default function YearView({ S, cambiar, abrirDia, abrirMes, abrirPlan, se
         </div>
         <div className="chips">
           {[['todo', 'Todo'], ['meta', '▲ Metas'], ...Object.entries(TIPOS).map(([k, t]) => [k, t.nombre])].map(([k, n]) => (
-            <button key={k} className={`chip ${filtro === k ? 'on' : ''}`} onClick={() => setFiltro(k)}>{TIPOS[k] && <Icon n={k} />}{n}</button>
+            <button key={k} className={`chip ${filtro === k ? 'on' : ''} ${TIPOS[k] ? `leyenda n-${k}` : ''}`} onClick={() => setFiltro(k)}>{TIPOS[k] && <Icon n={k} />}{n}</button>
           ))}
         </div>
         <div className="chips semanal">
@@ -87,7 +87,7 @@ export default function YearView({ S, cambiar, abrirDia, abrirMes, abrirPlan, se
                     onDragOver={(e) => e.preventDefault()} onDrop={() => soltar(d)}>
                     <button className="numero" onClick={(e) => e.detail === 0 && abrirDia(d)} onDoubleClick={() => abrirDia(d)}>{Number(d.slice(8))}</button>
                     {ps.slice(0, 3).map((p) => (
-                      <button key={p.id} className={`ficha ${p.goal ? 'meta' : ''} ${hecho(p, d) ? 'hecha' : ''}`} title={p.title}
+                      <button key={p.id} className={`ficha ${neon(p)} ${hecho(p, d) ? 'hecha' : ''}`} title={p.title}
                         draggable={p.repeat === 'none'} onDragStart={() => setArrastre({ id: p.id })} onDragEnd={() => setArrastre(null)}
                         onPointerDown={(e) => e.stopPropagation()} onClick={() => abrirPlan({ ...p, dia: d })}><Icon n={p.type} /></button>
                     ))}

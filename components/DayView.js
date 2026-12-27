@@ -1,6 +1,6 @@
 'use client';
 import Icon from './Icon';
-import { METAS, cuenta, dias, entregasAbiertas, hecho, hoy, larga, corta, planesDel, sumar } from '../lib/model';
+import { METAS, cuenta, dias, entregasAbiertas, hecho, hoy, larga, corta, neon, planesDel, sumar } from '../lib/model';
 
 export default function DayView({ S, cambiar, dia, setDia, abrirPlan }) {
   const ps = planesDel(S, dia);
@@ -16,7 +16,7 @@ export default function DayView({ S, cambiar, dia, setDia, abrirPlan }) {
       : { ...x, done: { ...x.done, [dia]: !x.done?.[dia] } })),
   }));
   const fila = (p) => (
-    <div key={p.id} className={`bloque ${p.goal ? 'meta' : ''}`}>
+    <div key={p.id} className={`bloque vivo ${neon(p)}`}>
       <button className={`check ${hecho(p, dia) ? 'on' : ''}`} onClick={() => marcar(p)} aria-pressed={hecho(p, dia)} aria-label={`Marcar ${p.title}`}>{hecho(p, dia) && <Icon n="ok" />}</button>
       <button className="detalle" onClick={() => abrirPlan({ ...p, dia })}>
         <b className={hecho(p, dia) ? 'hecha' : ''}><Icon n={p.type} /> {p.title}</b>
@@ -46,12 +46,14 @@ export default function DayView({ S, cambiar, dia, setDia, abrirPlan }) {
         {Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i).map((h) => {
           const hh = String(h).padStart(2, '0');
           const aqui = conHora.filter((p) => Number(p.from.slice(0, 2)) === h);
+          const siguen = conHora.filter((p) => p.from < `${hh}:00` && p.to > `${hh}:00`);
           return (
             <div key={h} className="hora">
               <span className="muted chico">{hh}:00</span>
               <div>
                 {aqui.map(fila)}
-                {!aqui.length && <button className="hueco-hora" aria-label={`Añadir a las ${hh}:00`}
+                {siguen.map((p) => <p key={p.id} className="muted chico">Ocupado · {p.title} (hasta las {p.to})</p>)}
+                {!aqui.length && !siguen.length && <button className="hueco-hora" aria-label={`Añadir a las ${hh}:00`}
                   onClick={() => abrirPlan({ nuevo: dia, extra: { from: `${hh}:00`, to: `${String(Math.min(h + 1, 23)).padStart(2, '0')}:00` } })}>+ Añadir</button>}
               </div>
             </div>

@@ -41,7 +41,7 @@ Para probar la contraseña, copia `.env.example` como `.env.local` y rellena `AP
 | Variable | Para qué sirve | Dónde hace falta |
 |---|---|---|
 | `APP_PASSWORD` | Contraseña para entrar en la app | Vercel |
-| `DATABASE_URL` | Conexión con la base de datos de Neon | Vercel (la añade Neon) |
+| `DATABASE_URL` o `POSTGRES_URL` | Conexión con la base de datos de Neon | Vercel (la añade Neon) |
 
 ## Subirlo a internet
 
@@ -107,7 +107,7 @@ gh auth switch
 ### 3. Neon (base de datos)
 
 1. En el proyecto de Vercel, pestaña **Storage**, crea una base de datos **Neon** y conéctala al proyecto.
-   Eso añade `DATABASE_URL` automáticamente.
+   Eso añade `DATABASE_URL` o `POSTGRES_URL` automáticamente; la app acepta las dos.
 2. Vuelve a desplegar (**Deployments → Redeploy**).
 
 Las tablas se crean solas la primera vez que entras.

@@ -3,7 +3,7 @@ import Icon from './Icon';
 import { CLAVES, METAS, avance, dias, hoy, num } from '../lib/model';
 import { Escena } from './Rocket';
 
-export default function Hero({ S, setVista }) {
+export default function Hero({ S, setVista, editarMetas }) {
   const h = hoy();
   const antes = dias(h, `${S.year}-01-01`);
   const quedan = dias(h, `${S.year}-12-31`);
@@ -13,6 +13,7 @@ export default function Hero({ S, setVista }) {
       <div className="titular">
         <div><p className="sobre">Tres propósitos para el año</p><span className="anio">{S.year}</span></div>
         <div><b className="te">{t}</b><span className="muted chico">{texto}</span></div>
+        <button className="btn editar-metas" onClick={editarMetas}>Editar metas</button>
       </div>
       <div className="tres">
         {CLAVES.map((k) => {
