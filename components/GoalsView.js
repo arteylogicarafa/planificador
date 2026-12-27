@@ -39,6 +39,21 @@ function Grafica({ S, k }) {
 
 const COLUMNAS = { money: ['Dinero guardado', (g) => g.unit], weight: ['Peso', () => 'kg'], books: ['Libros del mes', () => 'leídos'] };
 
+// Guarda al salir de la casilla o con Enter; la key la refresca si el valor cambia por otro lado.
+function Casilla({ valor, onGuardar, ...resto }) {
+  return (
+    <input key={valor} type="number" inputMode="decimal" defaultValue={valor} placeholder="—" {...resto}
+      onBlur={(e) => e.target.validity.valid && onGuardar(e.target.value)}
+      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+  );
+}
+
+// Valores de partida: [fila, campo de la meta, nombre, mínimo y pie por columna].
+const BASE = [
+  ['Inicio', 'start', { money: [undefined, 'al empezar'], weight: [20, 'al empezar'] }],
+  ['Meta del año', 'target', { money: [1, 'a ahorrar'], weight: [0.5, 'kg a bajar'], books: [1, 'a leer'] }],
+];
+
 function Cierres({ S, cambiar }) {
   const h = hoy();
   const guardar = (k, m, texto) => {
@@ -51,15 +66,37 @@ function Cierres({ S, cambiar }) {
       return { ...s, logs: { ...s.logs, [k]: value === null ? resto : [...resto, { id: uid(), date, value, cierre: true }] } };
     });
   };
+  const corregir = (k, campo, texto) => {
+    if (texto === '') return false;
+    const value = Number(texto);
+    if (value !== S.goals[k][campo]) cambiar((s) => ({ ...s, goals: { ...s.goals, [k]: { ...s.goals[k], [campo]: value } } }));
+    return true;
+  };
   return (
     <section className="card">
       <p className="sobre">Cierre de cada mes</p>
-      <p className="muted chico">Al terminar el mes, escribe cómo vas. Se guarda solo y mueve los cohetes.</p>
+      <p className="muted chico">Arriba, tu punto de partida y tu meta: si te equivocaste, corrígelos ahí. Debajo, al terminar cada mes, escribe cómo vas. Todo se guarda solo.</p>
       <table className="cierres">
         <thead>
           <tr><th>Mes</th>{CLAVES.map((k) => <th key={k}>{COLUMNAS[k][0]} <small>({COLUMNAS[k][1](S.goals[k])})</small></th>)}</tr>
         </thead>
         <tbody>
+          {BASE.map(([fila, campo, columnas]) => (
+            <tr key={campo} className={`base ${campo}`}>
+              <th scope="row">{fila}</th>
+              {CLAVES.map((k) => (
+                <td key={k}>
+                  {columnas[k] ? (
+                    <>
+                      <Casilla valor={S.goals[k][campo]} min={columnas[k][0]} step={k === 'books' ? 1 : 'any'} aria-label={`${fila} de ${METAS[k].nombre}`}
+                        onGuardar={(t) => corregir(k, campo, t)} />
+                      <small className="muted">{columnas[k][1]}</small>
+                    </>
+                  ) : <span className="muted chico">Empiezas en 0</span>}
+                </td>
+              ))}
+            </tr>
+          ))}
           {MESES.map((mes, m) => {
             const date = diasDelMes(S.year, m).at(-1);
             return (
@@ -69,10 +106,8 @@ function Cierres({ S, cambiar }) {
                   const valor = S.logs[k].find((r) => r.cierre && r.date === date)?.value ?? '';
                   return (
                     <td key={k}>
-                      <input key={valor} type="number" min="0" step={k === 'books' ? 1 : 'any'} inputMode="decimal" defaultValue={valor} placeholder="—"
-                        aria-label={`${COLUMNAS[k][0]} en ${mes}`}
-                        onBlur={(e) => e.target.validity.valid && guardar(k, m, e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+                      <Casilla valor={valor} min="0" step={k === 'books' ? 1 : 'any'} aria-label={`${COLUMNAS[k][0]} en ${mes}`}
+                        onGuardar={(t) => guardar(k, m, t)} />
                     </td>
                   );
                 })}
