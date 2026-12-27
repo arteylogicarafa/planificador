@@ -37,6 +37,54 @@ function Grafica({ S, k }) {
   );
 }
 
+const COLUMNAS = { money: ['Dinero guardado', (g) => g.unit], weight: ['Peso', () => 'kg'], books: ['Libros del mes', () => 'leídos'] };
+
+function Cierres({ S, cambiar }) {
+  const h = hoy();
+  const guardar = (k, m, texto) => {
+    const date = diasDelMes(S.year, m).at(-1);
+    const previo = S.logs[k].find((r) => r.cierre && r.date === date);
+    const value = texto === '' ? null : Number(texto);
+    if (value === (previo?.value ?? null)) return;
+    cambiar((s) => {
+      const resto = s.logs[k].filter((r) => !(r.cierre && r.date === date));
+      return { ...s, logs: { ...s.logs, [k]: value === null ? resto : [...resto, { id: uid(), date, value, cierre: true }] } };
+    });
+  };
+  return (
+    <section className="card">
+      <p className="sobre">Cierre de cada mes</p>
+      <p className="muted chico">Al terminar el mes, escribe cómo vas. Se guarda solo y mueve los cohetes.</p>
+      <table className="cierres">
+        <thead>
+          <tr><th>Mes</th>{CLAVES.map((k) => <th key={k}>{COLUMNAS[k][0]} <small>({COLUMNAS[k][1](S.goals[k])})</small></th>)}</tr>
+        </thead>
+        <tbody>
+          {MESES.map((mes, m) => {
+            const date = diasDelMes(S.year, m).at(-1);
+            return (
+              <tr key={mes} className={h.startsWith(date.slice(0, 7)) ? 'actual' : ''}>
+                <th scope="row">{mes}</th>
+                {CLAVES.map((k) => {
+                  const valor = S.logs[k].find((r) => r.cierre && r.date === date)?.value ?? '';
+                  return (
+                    <td key={k}>
+                      <input key={valor} type="number" min="0" step={k === 'books' ? 1 : 'any'} inputMode="decimal" defaultValue={valor} placeholder="—"
+                        aria-label={`${COLUMNAS[k][0]} en ${mes}`}
+                        onBlur={(e) => e.target.validity.valid && guardar(k, m, e.target.value)}
+                        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 export default function GoalsView({ S, cambiar, editarMetas }) {
   const [k, setK] = useState('money');
   const [date, setDate] = useState(hoy());
@@ -63,6 +111,7 @@ export default function GoalsView({ S, cambiar, editarMetas }) {
   return (
     <>
       <Hero S={S} editarMetas={editarMetas} />
+      <Cierres S={S} cambiar={cambiar} />
       <div className="segmento pestañas">
         {CLAVES.map((c) => <button key={c} className={c === k ? 'on' : ''} onClick={() => { setK(c); setValor(''); setNota(''); }}><Icon n={c} /> {METAS[c].nombre}</button>)}
       </div>
@@ -92,7 +141,7 @@ export default function GoalsView({ S, cambiar, editarMetas }) {
             {regs.map((r) => (
               <div key={r.id} className="fila">
                 <span className="muted chico">{corta(r.date)}</span>
-                <span>{k === 'books' ? r.title : `${num(r.value)} ${g.unit}`}{r.note && <small className="muted"> · {r.note}</small>}</span>
+                <span>{r.cierre ? `Cierre de ${MESES[Number(r.date.slice(5, 7)) - 1].toLowerCase()}: ${num(r.value)} ${g.unit}` : k === 'books' ? r.title : `${num(r.value)} ${g.unit}`}{r.note && <small className="muted"> · {r.note}</small>}</span>
                 <button className="quitar" aria-label="Borrar registro" onClick={() => cambiar((s) => ({ ...s, logs: { ...s.logs, [k]: s.logs[k].filter((x) => x.id !== r.id) } }))}><Icon n="cerrar" /></button>
               </div>
             ))}

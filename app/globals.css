@@ -169,6 +169,11 @@ aside{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .modal form{display:grid;gap:12px}
 .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 
+.cierres{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:10px}
+.cierres th,.cierres td{padding:4px;text-align:left}
+.cierres thead th{font-size:13px;font-weight:500;color:var(--muted);vertical-align:bottom;overflow-wrap:anywhere}
+.cierres tbody th{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.cierres tr.actual th{color:var(--acento)}
 @media (max-width:1000px){.mes-cuerpo{grid-template-columns:minmax(0,1fr)}.etapas{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){
   .tres{grid-template-columns:minmax(0,1fr)}
@@ -182,6 +187,7 @@ aside{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
   .mes-hero>div{flex:1 0 auto}
 .mes-hero .etapa{min-width:0;flex-shrink:1!important;display:none}
   .etapas{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cierres th,.cierres td{padding:3px 2px}.cierres tbody th{font-size:13px}
   .cifras{grid-template-columns:repeat(2,minmax(0,1fr))}
   .nombre-mes{font-size:46px}
 }
